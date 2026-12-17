@@ -5185,7 +5185,7 @@ const GetExcelMother_Scan = async (req, res) => {
   const { SNo, FromDate, ToDate, company_code, FormFSlNo, Name, Address, Age, Types_of_Scan, MaritalStatus, MobileNumber, RCHId, No_Of_Children_Male_Female, ReferredBy, ScanImpression_Weeks, ScanImpression_Days,
     LMP, MTPAdvice, ReferredTo, PatientID, Price, Gender,
     monthly_number, husbands_age, gravida, para, first_child_age, reason, scanning_result, remarks } = req.body;
-  try {
+  try { 
     const pool = await connection.connectToDatabase();
     const result = await pool
       .request()
