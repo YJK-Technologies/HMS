@@ -40,6 +40,8 @@ const AddMothersScanScreen = () => {
     const [PatientID, setPatientID] = useState("");
     const [Price, setPrice] = useState("");
     const [error, setError] = useState("");
+    const [childrenError, setChildrenError] = useState("");
+    const childrenPattern = /^m-\d+\/f-\d+$/i;
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
     const [open1, setOpen1] = React.useState(false);
@@ -47,6 +49,15 @@ const AddMothersScanScreen = () => {
     const [Genderdrop, setGenderdrop] = useState([]);
     const [selectedGender, setSelectedGender] = useState('');
     const [gender, setGender] = useState("");
+
+    const [monthly_number, setMonthly_number] = useState("");
+    const [husbands_age, setHusbands_age] = useState("");
+    const [gravida, setGravida] = useState("");
+    const [para, setPara] = useState("");
+    const [first_child_age, setFirst_child_age] = useState("");
+    const [reason, setReason] = useState("");
+    const [scanning_result, setScanning_result] = useState("");
+    const [remarks, setRemarks] = useState("");
 
     useEffect(() => {
         const currentDate = new Date().toISOString().split("T")[0]; // Format the date as 'YYYY-MM-DD'
@@ -263,6 +274,12 @@ const AddMothersScanScreen = () => {
             toast.warning('Error: Missing required fields');
             return;
         }
+        const trimmedChildren = No_Of_Children_Male_Female.trim();
+        if (trimmedChildren && !childrenPattern.test(trimmedChildren)) {
+            setChildrenError("Format must be like m-1/f-2 or m-0/f-2");
+            toast.warning("No Of Children Male / Female must be in format m-1/f-2 (use 0 if none, e.g. m-0/f-2)");
+            return;
+        }
         setLoading(true);
         try {
             const response = await fetch(`${config.apiBaseUrl}/ANC_Mothers_ScanInsert`, {
@@ -280,7 +297,7 @@ const AddMothersScanScreen = () => {
                     Types_of_Scan: Service ? Service : "None",
                     MobileNumber,
                     RCHId,
-                    No_Of_Children_Male_Female,
+                    No_Of_Children_Male_Female: trimmedChildren.toLowerCase(),
                     ReferredBy,
                     ScanImpression_Weeks,
                     ScanImpression_Days,
@@ -289,6 +306,14 @@ const AddMothersScanScreen = () => {
                     ReferredTo,
                     PatientID,
                     Gender:gender,
+                    monthly_number: monthly_number ? monthly_number : 0,
+                    husbands_age: husbands_age ? husbands_age : 0,
+                    gravida,
+                    para,
+                    first_child_age: first_child_age ? first_child_age : 0,
+                    reason,
+                    scanning_result,
+                    remarks,
                     Price: Price ? Price : 0,
                     company_code: sessionStorage.getItem("selectedCompanyCode"),
                     created_by: sessionStorage.getItem('selectedUserCode'),
@@ -473,14 +498,29 @@ const AddMothersScanScreen = () => {
                         />
                     </div>
                     <div className="col-md-3">
-                        <label className="form-label fw-semibold d-flex justify-content-start">No Of Children Male / Female</label>
+                        <label className={`form-label fw-semibold d-flex justify-content-start ${childrenError ? "text-danger" : ""}`}>
+                            No Of Children Male / Female
+                        </label>
                         <textarea
-                            className="form-control"
+                            className={`form-control ${childrenError ? "is-invalid" : ""}`}
                             type="text"
-                            placeholder="Enter No Of Children Male / Female"
+                            placeholder="e.g., m-1/f-2 or m-0/f-2"
                             value={No_Of_Children_Male_Female}
-                            onChange={(e) => setNo_Of_Children_Male_Female(e.target.value)}
+                            onChange={(e) => {
+                                const value = e.target.value.toLowerCase();
+                                setNo_Of_Children_Male_Female(value);
+                                if (value.trim() === "" || childrenPattern.test(value.trim())) {
+                                    setChildrenError("");
+                                } else {
+                                    setChildrenError("Format must be like m-1/f-2 or m-0/f-2");
+                                }
+                            }}
                         />
+                        {childrenError && (
+                            <small className="text-danger d-flex justify-content-start mt-1">
+                                {childrenError}
+                            </small>
+                        )}
                     </div>
                     <div className="col-md-3">
                         <label className="form-label fw-semibold d-flex justify-content-start">Referred Doctor</label>
@@ -620,6 +660,118 @@ const AddMothersScanScreen = () => {
                             />
                         </div>
                     </div>
+                    {/* --- ADD THESE 8 FIELDS --- */}
+                    <div className="col-md-3">
+                        <label className="form-label fw-semibold d-flex justify-content-start">Monthly Number</label>
+                        <input
+                            id="monthly_number"
+                            className="form-control"
+                            type="text"
+                            placeholder="Enter Monthly Number"
+                            value={monthly_number}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                if (/^\d*$/.test(value)) {
+                                    setMonthly_number(value);
+                                }
+                            }}
+                        />
+                    </div>
+                    <div className="col-md-3">
+                        <label className="form-label fw-semibold d-flex justify-content-start">Husband's Age</label>
+                        <input
+                            id="husbands_age"
+                            className="form-control"
+                            type="text"
+                            placeholder="Enter Husband's Age"
+                            value={husbands_age}
+                            maxLength={3}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                if (/^\d*$/.test(value)) {
+                                    setHusbands_age(value);
+                                }
+                            }}
+                        />
+                    </div>
+                    <div className="col-md-3">
+                        <label className="form-label fw-semibold d-flex justify-content-start">Gravida</label>
+                        <input
+                            id="gravida"
+                            className="form-control"
+                            type="text"
+                            placeholder="Enter Gravida"
+                            value={gravida}
+                            maxLength={20}
+                            onChange={(e) => setGravida(e.target.value)}
+                        />
+                    </div>
+                    <div className="col-md-3">
+                        <label className="form-label fw-semibold d-flex justify-content-start">Para</label>
+                        <input
+                            id="para"
+                            className="form-control"
+                            type="text"
+                            placeholder="Enter Para"
+                            value={para}
+                            maxLength={20}
+                            onChange={(e) => setPara(e.target.value)}
+                        />
+                    </div>
+                    <div className="col-md-3">
+                        <label className="form-label fw-semibold d-flex justify-content-start">Age at First Child</label>
+                        <input
+                            id="first_child_age"
+                            className="form-control"
+                            type="text"
+                            placeholder="Enter Age at First Child"
+                            value={first_child_age}
+                            maxLength={3}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                if (/^\d*$/.test(value)) {
+                                    setFirst_child_age(value);
+                                }
+                            }}
+                        />
+                    </div>
+                    <div className="col-md-3">
+                        <label className="form-label fw-semibold d-flex justify-content-start">Reason</label>
+                        <input
+                            id="reason"
+                            className="form-control"
+                            type="text"
+                            placeholder="Enter Reason"
+                            value={reason}
+                            maxLength={255}
+                            onChange={(e) => setReason(e.target.value)}
+                        />
+                    </div>
+                    <div className="col-md-3">
+                        <label className="form-label fw-semibold d-flex justify-content-start">Scanning Result</label>
+                        <input
+                            id="scanning_result"
+                            className="form-control"
+                            type="text"
+                            placeholder="Enter Scanning Result"
+                            value={scanning_result}
+                            maxLength={255}
+                            onChange={(e) => setScanning_result(e.target.value)}
+                        />
+                    </div>
+                    <div className="col-md-3">
+                        <label className="form-label fw-semibold d-flex justify-content-start">Remarks</label>
+                        <input
+                            id="remarks"
+                            className="form-control"
+                            type="text"
+                            placeholder="Enter Remarks"
+                            value={remarks}
+                            maxLength={255}
+                            onChange={(e) => setRemarks(e.target.value)}
+                        />
+                    </div>
+                    {/* --- END NEW FIELDS --- */}
                     <div className="col-md-3 d-flex align-items-end gap-2">
                         <button className="btn btn-primary" onClick={handleSave}>
                             <i className="bi bi-save" /> Save

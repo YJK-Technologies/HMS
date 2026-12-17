@@ -250,7 +250,100 @@ const ANC_Mothers_ScanScreen = () => {
             cellEditorParams: {
                 values: Genderdrop
             },
-        }
+        },
+        {
+            headerName: "Monthly Number",
+            field: "monthly_number",
+            editable: true,
+            cellEditor: "agTextCellEditor",
+            valueSetter: (params) => {
+                const val = params.newValue?.toString().trim() ?? "";
+                if (/^\d*$/.test(val)) {
+                    params.data.monthly_number = val === "" ? 0 : Number(val);
+                    return true;
+                }
+                return false;
+            },
+        },
+        {
+            headerName: "Husband's Age",
+            field: "husbands_age",
+            editable: true,
+            cellEditor: "agTextCellEditor",
+            cellEditorParams: {
+                maxLength: 3,
+            },
+            valueSetter: (params) => {
+                const val = params.newValue?.toString().trim() ?? "";
+                if (/^\d*$/.test(val)) {
+                    params.data.husbands_age = val === "" ? 0 : Number(val);
+                    return true;
+                }
+                return false;
+            },
+        },
+        {
+            headerName: "Gravida",
+            field: "gravida",
+            editable: true,
+            cellEditor: "agTextCellEditor",
+            cellEditorParams: {
+                maxLength: 20,
+            },
+        },
+        {
+            headerName: "Para",
+            field: "para",
+            editable: true,
+            cellEditor: "agTextCellEditor",
+            cellEditorParams: {
+                maxLength: 20,
+            },
+        },
+        {
+            headerName: "Age at First Child",
+            field: "first_child_age",
+            editable: true,
+            cellEditor: "agTextCellEditor",
+            cellEditorParams: {
+                maxLength: 3,
+            },
+            valueSetter: (params) => {
+                const val = params.newValue?.toString().trim() ?? "";
+                if (/^\d*$/.test(val)) {
+                    params.data.first_child_age = val === "" ? 0 : Number(val);
+                    return true;
+                }
+                return false;
+            },
+        },
+        {
+            headerName: "Reason",
+            field: "reason",
+            editable: true,
+            cellEditor: "agTextCellEditor",
+            cellEditorParams: {
+                maxLength: 255,
+            },
+        },
+        {
+            headerName: "Scanning Result",
+            field: "scanning_result",
+            editable: true,
+            cellEditor: "agTextCellEditor",
+            cellEditorParams: {
+                maxLength: 255,
+            },
+        },
+        {
+            headerName: "Remarks",
+            field: "remarks",
+            editable: true,
+            cellEditor: "agTextCellEditor",
+            cellEditorParams: {
+                maxLength: 255,
+            },
+        },
     ];
 
     //UseEffects for Dropdown
@@ -848,132 +941,158 @@ const ANC_Mothers_ScanScreen = () => {
         reportWindow.document.close();
     };
 
+    const parseChildrenCounts = (value) => {
+        if (!value) return { male: 0, female: 0, total: 0 };
+        const str = value.toString();
+        const mMatch = str.match(/m\s*-\s*(\d+)/i);
+        const fMatch = str.match(/f\s*-\s*(\d+)/i);
+        const male = mMatch ? parseInt(mMatch[1], 10) : 0;
+        const female = fMatch ? parseInt(fMatch[1], 10) : 0;
+        return { male, female, total: male + female };
+    };
+
     const transformRowData = (data) => {
         if (!Array.isArray(data)) return [];
 
-        return data.map((row, index) => {
+        return data.map((row) => {
             const serviceIds = row.Types_of_Scan ? row.Types_of_Scan.split(",") : [];
 
             const serviceName = serviceIds
-                .map(id => {
-                    const s = ServiceDrop.find(x => x.ServiceID === id.trim());
+                .map((id) => {
+                    const s = ServiceDrop.find((x) => x.ServiceID === id.trim());
                     return s ? s.ServiceName : id;
                 })
                 .join(", ");
 
+            const { male, female, total } = parseChildrenCounts(row.No_Of_Children_Male_Female);
+            const nameAndAddress = [row.Name, row.Address]
+                .map((v) => (v ? v.toString().trim() : ""))
+                .filter(Boolean)
+                .join(" - ");
+            const weekOfPregnancy = `${row.ScanImpression_Weeks || ""} ${row.ScanImpression_Days || ""}`.trim();
+
             return [
-                row.SNo,
-                row.DateOfProcedure || "",
-                row.FormFSlNo?.toString() || "",
-                row.PatientID || "",
-                row.Name || "",
-                row.Address || "",
-                row.Age?.toString() || "",
-                row.MaritalStatus || "",
-                serviceName || "",
-                row.Price?.toString() || "",
-                row.MobileNumber?.toString() || "",
-                row.RCHId?.toString() || "",
-                row.No_Of_Children_Male_Female?.toString() || "",
-                row.ReferredBy || "",
-                row.ReferredTo || "",
-                `${row.ScanImpression_Weeks || ""} ${row.ScanImpression_Days || ""}`,
-                row.LMP || "",
-                row.MTPAdvice || "",
-                row.Gender || ""
+                row.FormFSlNo?.toString() || "",                                      // 0: Yearly Num (FormFSlNo)
+                row.monthly_number ? Number(row.monthly_number) : "",                 // 1: Monthly Number
+                nameAndAddress,                                                       // 2: Name - Address
+                row.Age ? Number(row.Age) : "",                                       // 3: AGE - Female
+                row.husbands_age ? Number(row.husbands_age) : "",                     // 4: AGE - Male
+                row.DateOfProcedure || "",                                            // 5: Date of Scanning
+                row.gravida || "",                                                    // 6: Gravida
+                row.para || "",                                                       // 7: Para
+                male,                                                                 // 8: Living Children - M
+                female,                                                               // 9: Living Children - F
+                total,                                                                // 10: Living Children - TOTAL
+                row.first_child_age ? Number(row.first_child_age) : "",               // 11: Age at 1st Child (Number)
+                weekOfPregnancy,                                                      // 12: Week of Pregnancy
+                row.FirstVisitDate || row.DateOfProcedure || "",                      // 13: 1st visit
+                row.SecondVisitDate || "",                                            // 14: 2nd visit
+                row.ReferredBy || "",                                                 // 15: Referred by whom
+                row.FormFSlNo?.toString() || "",                                      // 16: F. no (FormFSlNo)
+                row.MaritalStatus || "",                                              // 17: M/S
+                row.reason || "",                                                     // 18: Reason
+                row.scanning_result || "",                                            // 19: RESULT OF THE SCANNING
+                row.remarks || "",                                                    // 20: Remarks
+                "",                                                                   // 21: Signature (column only)
+                row.ReferredTo || "",                                                 // 22: Referred by Sister
+                row.Price ? Number(row.Price) : "",                                   // 23: Price List
+                serviceName || "",                                                    // 24: Types Of Scan
             ];
         });
     };
 
-    const handleExportToExcel = async () => {
+    const handleExportToExcel = () => {
         if (!Array.isArray(rowData) || rowData.length === 0) {
             toast.warning("There is no data to export.");
             return;
         }
 
         try {
-            const response = await fetch(`${config.apiBaseUrl}/GetExcelMother_Scan`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    SNo,
-                    FromDate,
-                    ToDate,
-                    FormFSlNo,
-                    Name,
-                    Address,
-                    Age,
-                    MaritalStatus,
-                    Types_of_Scan: Service,
-                    MobileNumber,
-                    RCHId,
-                    No_Of_Children_Male_Female,
-                    ReferredBy,
-                    ScanImpression_Weeks,
-                    ScanImpression_Days,
-                    LMP: LMP,
-                    MTPAdvice,
-                    ReferredTo,
-                    PatientID,
-                    Gender: gender,
-                    company_code: sessionStorage.getItem("selectedCompanyCode"),
-                }),
-            });
-
-            let summaryData = null;
-            if (response.ok) {
-                const data = await response.json();
-                summaryData = data[0];
-            }
-
-            const headerData = [
-                ["List of ANC Mothers Scan Findings (More than 12 Weeks)"],
-                [`Name of Scan Center: ${companyName || "-"}`],
-                ["PC - PNDT Reg No.: PNA/"],
-                [`Month: ${summaryData?.MonthRange || "-"}`],
-                [""]
-            ];
-
-            const columnHeaders = [
-                "S.no", "Date of Procedure", "Sl. No. of Form F", "Patient ID", "Name", "Address", "Age",
-                "Marital Status", "Types Of Scan", "Price", "Mobile Number", "RCH id", "No of Children Male / Female",
-                "Referred Doctor", "Referred To Sister", "Scan Impression", "LMP", "MTP advice if any", "Gender"
+            // 2-row grouped table header (25 columns: A to Y)
+            const tableHeaderRows = [
+                [
+                    "S. NO:", "", "NAME AND FULL ADDRESS OF PATIENT", "AGE", "", "Date of Scanning",
+                    "Gravida", "Para", "Number of living children", "", "", "Age at First Child",
+                    "Week of Pregnancy", "Date of visit to the scan centre", "", "Referred by whom",
+                    "F. no", "M/S", "Reason", "RESULT OF THE SCANNING", "Remarks", "Signature",
+                    "Referred by Sister", "Price List", "Types Of Scan",
+                ],
+                [
+                    "Yearly Num", "Monthly Number", "", "Female", "Male", "",
+                    "", "", "M", "F", "TOTAL", "",
+                    "", "1st visit", "2nd visit", "",
+                    "", "", "", "", "", "",
+                    "", "", "",
+                ],
             ];
 
             const transformedData = transformRowData(rowData);
 
-            const summaryRows = summaryData ? [
-                [], ["Summary"],
-                [`Total Scans: ${summaryData.TotalScans}`],
-                [`Below 12 Weeks: ${summaryData.Below12Weeks}`],
-                [`12 Weeks or Above: ${summaryData.AboveOrEqual12Weeks}`],
-                [`MTP Advice Given: ${summaryData.MTPAdviceCount}`],
-            ] : [];
-
             const finalData = [
-                ...headerData,
-                columnHeaders,
+                ...tableHeaderRows,
                 ...transformedData,
-                ...summaryRows
             ];
 
             const ws = XLSX.utils.aoa_to_sheet(finalData);
 
-            // merges and widths
+            const colCount = 25;
+
             ws["!merges"] = [
-                { s: { r: 0, c: 0 }, e: { r: 0, c: 17 } },
-                { s: { r: 1, c: 0 }, e: { r: 1, c: 17 } },
-                { s: { r: 2, c: 0 }, e: { r: 2, c: 17 } },
-                { s: { r: 3, c: 0 }, e: { r: 3, c: 17 } },
-            ];
-            ws["!cols"] = [
-                { wch: 6 }, { wch: 18 }, { wch: 15 }, { wch: 20 },
-                { wch: 25 }, { wch: 6 }, { wch: 15 }, { wch: 15 },
-                { wch: 15 }, { wch: 25 }, { wch: 20 }, { wch: 25 },
-                { wch: 15 }, { wch: 20 }
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 1 } },   // S. NO:
+                { s: { r: 0, c: 2 }, e: { r: 1, c: 2 } },   // NAME AND FULL ADDRESS OF PATIENT
+                { s: { r: 0, c: 3 }, e: { r: 0, c: 4 } },   // AGE
+                { s: { r: 0, c: 5 }, e: { r: 1, c: 5 } },   // Date of Scanning
+                { s: { r: 0, c: 6 }, e: { r: 1, c: 6 } },   // Gravida
+                { s: { r: 0, c: 7 }, e: { r: 1, c: 7 } },   // Para
+                { s: { r: 0, c: 8 }, e: { r: 0, c: 10 } },  // Number of living children
+                { s: { r: 0, c: 11 }, e: { r: 1, c: 11 } }, // Age at First Child
+                { s: { r: 0, c: 12 }, e: { r: 1, c: 12 } }, // Week of Pregnancy
+                { s: { r: 0, c: 13 }, e: { r: 0, c: 14 } }, // Date of visit to the scan centre
+                { s: { r: 0, c: 15 }, e: { r: 1, c: 15 } }, // Referred by whom
+                { s: { r: 0, c: 16 }, e: { r: 1, c: 16 } }, // F. no
+                { s: { r: 0, c: 17 }, e: { r: 1, c: 17 } }, // M/S
+                { s: { r: 0, c: 18 }, e: { r: 1, c: 18 } }, // Reason
+                { s: { r: 0, c: 19 }, e: { r: 1, c: 19 } }, // RESULT OF THE SCANNING
+                { s: { r: 0, c: 20 }, e: { r: 1, c: 20 } }, // Remarks
+                { s: { r: 0, c: 21 }, e: { r: 1, c: 21 } }, // Signature
+                { s: { r: 0, c: 22 }, e: { r: 1, c: 22 } }, // Referred by Sister
+                { s: { r: 0, c: 23 }, e: { r: 1, c: 23 } }, // Price List
+                { s: { r: 0, c: 24 }, e: { r: 1, c: 24 } }, // Types Of Scan
             ];
 
-            // ---- STYLE: borders + bold header ----
+            ws["!cols"] = [
+                { wch: 11 }, // Yearly Num
+                { wch: 14 }, // Monthly Number
+                { wch: 32 }, // NAME AND FULL ADDRESS OF PATIENT
+                { wch: 9 },  // Female Age
+                { wch: 9 },  // Male Age
+                { wch: 15 }, // Date of Scanning
+                { wch: 10 }, // Gravida
+                { wch: 8 },  // Para
+                { wch: 6 },  // M
+                { wch: 6 },  // F
+                { wch: 8 },  // TOTAL
+                { wch: 16 }, // Age at First Child
+                { wch: 18 }, // Week of Pregnancy
+                { wch: 14 }, // 1st visit
+                { wch: 14 }, // 2nd visit
+                { wch: 22 }, // Referred by whom
+                { wch: 10 }, // F. no
+                { wch: 12 }, // M/S
+                { wch: 18 }, // Reason
+                { wch: 22 }, // RESULT OF THE SCANNING
+                { wch: 18 }, // Remarks
+                { wch: 14 }, // Signature
+                { wch: 18 }, // Referred by Sister
+                { wch: 12 }, // Price List
+                { wch: 22 }, // Types Of Scan
+            ];
+
+            ws["!rows"] = [
+                { hpt: 28 },
+                { hpt: 24 },
+            ];
+
             const borderAllThin = {
                 top: { style: "thin", color: { rgb: "000000" } },
                 bottom: { style: "thin", color: { rgb: "000000" } },
@@ -981,40 +1100,36 @@ const ANC_Mothers_ScanScreen = () => {
                 right: { style: "thin", color: { rgb: "000000" } },
             };
 
-            const headerRow = headerData.length;              // row index of column headers
-            const startDataRow = headerRow + 1;               // first data row index
-            const lastDataRow = headerRow + transformedData.length; // last data row index
-            const colCount = columnHeaders.length;
+            const startDataRow = tableHeaderRows.length; // 2
+            const lastDataRow = startDataRow + transformedData.length - 1;
 
-            // Bold + border for header row
-            for (let c = 0; c < colCount; c++) {
-                const addr = XLSX.utils.encode_cell({ r: headerRow, c });
-                if (!ws[addr]) ws[addr] = { t: "s", v: "" };
-                ws[addr].s = {
-                    font: { bold: true },
-                    alignment: { horizontal: "center", vertical: "center" },
-                    border: borderAllThin,
-                };
-            }
-
-            // Borders for all data cells
-            for (let r = startDataRow; r <= lastDataRow; r++) {
+            // Bold + center + wrap + border for both header rows
+            for (let r = 0; r < startDataRow; r++) {
                 for (let c = 0; c < colCount; c++) {
                     const addr = XLSX.utils.encode_cell({ r, c });
-                    if (!ws[addr]) ws[addr] = { t: "s", v: "" }; // ensure cell exists so style applies
+                    if (!ws[addr]) ws[addr] = { t: "s", v: "" };
                     ws[addr].s = {
-                        ...(ws[addr].s || {}),
+                        font: { bold: true },
+                        alignment: { horizontal: "center", vertical: "center", wrapText: true },
                         border: borderAllThin,
                     };
                 }
             }
 
-            // (Optional) make the "Summary" label bold
-            if (summaryData) {
-                const summaryLabelRow = lastDataRow + 2; // empty row + "Summary" row
-                const addr = XLSX.utils.encode_cell({ r: summaryLabelRow, c: 0 });
-                if (ws[addr]) {
-                    ws[addr].s = { font: { bold: true } };
+            // Borders + alignment for all data cells
+            for (let r = startDataRow; r <= lastDataRow; r++) {
+                for (let c = 0; c < colCount; c++) {
+                    const addr = XLSX.utils.encode_cell({ r, c });
+                    if (!ws[addr]) ws[addr] = { t: "s", v: "" };
+                    ws[addr].s = {
+                        ...(ws[addr].s || {}),
+                        alignment: {
+                            horizontal: c === 2 || c === 15 || c === 18 || c === 19 || c === 20 ? "left" : "center",
+                            vertical: "center",
+                            wrapText: true,
+                        },
+                        border: borderAllThin,
+                    };
                 }
             }
 

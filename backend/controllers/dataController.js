@@ -4932,7 +4932,8 @@ const getMaritalStatus = async (req, res) => {
 //Code added by harish on 20-08-25
 const ANC_Mothers_ScanInsert = async (req, res) => {
   const { DateOfProcedure, FormFSlNo, Name, Address, Age, Reference_ID, Types_of_Scan, MaritalStatus, MobileNumber, RCHId, No_Of_Children_Male_Female, ReferredBy,
-    ScanImpression_Weeks, ScanImpression_Days, LMP, MTPAdvice, Price, created_by, company_code, ReferredTo, PatientID, Gender,} = req.body;
+    ScanImpression_Weeks, ScanImpression_Days, LMP, MTPAdvice, Price, created_by, company_code, ReferredTo, PatientID, Gender,
+    monthly_number, husbands_age, gravida, para, first_child_age, reason, scanning_result, remarks, Signature } = req.body;
   try {
     const pool = await sql.connect(dbConfig);
     const result = await pool
@@ -4946,7 +4947,7 @@ const ANC_Mothers_ScanInsert = async (req, res) => {
       .input("MaritalStatus", sql.NVarChar, MaritalStatus)
       .input("MobileNumber", sql.NVarChar, MobileNumber)
       .input("RCHId", sql.NVarChar, RCHId)
-      .input("No_Of_Children_Male_Female",sql.NVarChar,No_Of_Children_Male_Female,)
+      .input("No_Of_Children_Male_Female", sql.NVarChar, No_Of_Children_Male_Female)
       .input("ReferredBy", sql.NVarChar, ReferredBy)
       .input("ScanImpression_Weeks", sql.NVarChar, ScanImpression_Weeks)
       .input("ScanImpression_Days", sql.NVarChar, ScanImpression_Days)
@@ -4958,9 +4959,18 @@ const ANC_Mothers_ScanInsert = async (req, res) => {
       .input("PatientID", sql.NVarChar, PatientID)
       .input("Price", sql.Decimal(18, 2), Price)
       .input("Gender", sql.NVarChar, Gender)
+      .input("monthly_number", sql.Int, monthly_number)
+      .input("husbands_age", sql.Int, husbands_age)
+      .input("gravida", sql.NVarChar, gravida)
+      .input("para", sql.NVarChar, para)
+      .input("first_child_age", sql.Int, first_child_age)
+      .input("reason", sql.VarChar, reason)
+      .input("scanning_result", sql.VarChar, scanning_result)
+      .input("remarks", sql.VarChar, remarks)
+      .input("Signature", sql.VarBinary(sql.MAX), Signature || null)
       .input("company_code", sql.NVarChar, company_code)
       .input("created_by", sql.NVarChar, created_by)
-      .query(`EXEC sp_ANC_Mother_Scan @mode, 0 , @DateOfProcedure , @FormFSlNo , @Name, @Address, @Age , @MaritalStatus , @MobileNumber , @RCHId , @No_Of_Children_Male_Female, @ReferredBy , @ScanImpression_Weeks, @ScanImpression_Days, @LMP , @MTPAdvice ,@Reference_ID,@Types_of_Scan, @ReferredTo, @PatientID, @Price, @Gender, @created_by, 
+      .query(`EXEC sp_ANC_Mother_Scan_test @mode, 0 , @DateOfProcedure , @FormFSlNo , @Name, @Address, @Age , @MaritalStatus , @MobileNumber , @RCHId , @No_Of_Children_Male_Female, @ReferredBy , @ScanImpression_Weeks, @ScanImpression_Days, @LMP , @MTPAdvice ,@Reference_ID,@Types_of_Scan, @ReferredTo, @PatientID, @Price, @Gender, @monthly_number, @husbands_age, @gravida, @para, @first_child_age, @reason, @scanning_result, @remarks, @Signature, @created_by, 
       '', '', '', @company_code,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL`);
 
     if (result.recordset.length > 0) {
@@ -4974,7 +4984,8 @@ const ANC_Mothers_ScanInsert = async (req, res) => {
 
 const GetSearchANC = async (req, res) => {
   const { SNo, FromDate, ToDate, company_code, FormFSlNo, Name, Address, Age, Types_of_Scan, MaritalStatus, MobileNumber, RCHId, No_Of_Children_Male_Female, ReferredBy, ScanImpression_Weeks, ScanImpression_Days,
-    LMP, MTPAdvice, ReferredTo, PatientID, Price, Gender,} = req.body;
+    LMP, MTPAdvice, ReferredTo, PatientID, Price, Gender,
+    monthly_number, husbands_age, gravida, para, first_child_age, reason, scanning_result, remarks } = req.body;
   try {
     const pool = await connection.connectToDatabase();
     const result = await pool
@@ -4988,7 +4999,7 @@ const GetSearchANC = async (req, res) => {
       .input("MaritalStatus", sql.NVarChar, MaritalStatus)
       .input("MobileNumber", sql.NVarChar, MobileNumber)
       .input("RCHId", sql.NVarChar, RCHId)
-      .input("No_Of_Children_Male_Female", sql.NVarChar, No_Of_Children_Male_Female,)
+      .input("No_Of_Children_Male_Female", sql.NVarChar, No_Of_Children_Male_Female)
       .input("ReferredBy", sql.NVarChar, ReferredBy)
       .input("ScanImpression_Weeks", sql.NVarChar, ScanImpression_Weeks)
       .input("ScanImpression_Days", sql.NVarChar, ScanImpression_Days)
@@ -5002,8 +5013,18 @@ const GetSearchANC = async (req, res) => {
       .input("FromDate", sql.NVarChar, FromDate)
       .input("ToDate", sql.NVarChar, ToDate)
       .input("Gender", sql.NVarChar, Gender)
-      .query(`EXEC sp_ANC_Mother_Scan @mode,@SNo,'',@FormFSlNo, @Name, @Address, @Age, @MaritalStatus, @MobileNumber, @RCHId, @No_Of_Children_Male_Female, @ReferredBy, 
-        @ScanImpression_Weeks, @ScanImpression_Days, @LMP, @MTPAdvice, '', @Types_of_Scan, @ReferredTo, @PatientID,@Price,@Gender,'','','','', @company_code,
+      .input("monthly_number", sql.Int, monthly_number)
+      .input("husbands_age", sql.Int, husbands_age)
+      .input("gravida", sql.NVarChar, gravida)
+      .input("para", sql.NVarChar, para)
+      .input("first_child_age", sql.Int, first_child_age)
+      .input("reason", sql.VarChar, reason)
+      .input("scanning_result", sql.VarChar, scanning_result)
+      .input("remarks", sql.VarChar, remarks)
+      .query(`EXEC sp_ANC_Mother_Scan_test @mode,@SNo,'',@FormFSlNo, @Name, @Address, @Age, @MaritalStatus, @MobileNumber, @RCHId, @No_Of_Children_Male_Female, @ReferredBy, 
+        @ScanImpression_Weeks, @ScanImpression_Days, @LMP, @MTPAdvice, '', @Types_of_Scan, @ReferredTo, @PatientID,@Price,@Gender,
+        @monthly_number, @husbands_age, @gravida, @para, @first_child_age, @reason, @scanning_result, @remarks, NULL,
+        '','','','', @company_code,
         @FromDate,@ToDate,NULL,NULL,NULL,NULL,NULL,NULL`);
     if (result.recordset.length > 0) {
       res.status(200).json(result.recordset); // 200 OK if data is found
@@ -5027,6 +5048,13 @@ const ANC_Baby_ScanLoopUpdate = async (req, res) => {
   try {
     const pool = await sql.connect(dbConfig);
     for (const updatedRow of ANC_Baby_ScanData) {
+      const signatureBuffer =
+        updatedRow.Signature && updatedRow.Signature.data
+          ? Buffer.from(updatedRow.Signature.data)
+          : Buffer.isBuffer(updatedRow.Signature)
+            ? updatedRow.Signature
+            : null;
+
       await pool
         .request()
         .input("mode", sql.NVarChar, "U")
@@ -5039,7 +5067,7 @@ const ANC_Baby_ScanLoopUpdate = async (req, res) => {
         .input("MaritalStatus", updatedRow.MaritalStatus)
         .input("MobileNumber", updatedRow.MobileNumber)
         .input("RCHId", updatedRow.RCHId)
-        .input("No_Of_Children_Male_Female", updatedRow.No_Of_Children_Male_Female,)
+        .input("No_Of_Children_Male_Female", updatedRow.No_Of_Children_Male_Female)
         .input("ReferredBy", updatedRow.ReferredBy)
         .input("ScanImpression_Weeks", updatedRow.ScanImpression_Weeks)
         .input("ScanImpression_Days", updatedRow.ScanImpression_Days)
@@ -5051,12 +5079,22 @@ const ANC_Baby_ScanLoopUpdate = async (req, res) => {
         .input("PatientID", updatedRow.PatientID)
         .input("Price", updatedRow.Price)
         .input("Gender", updatedRow.Gender)
+        .input("monthly_number", sql.Int, updatedRow.monthly_number ? Number(updatedRow.monthly_number) : 0)
+        .input("husbands_age", sql.Int, updatedRow.husbands_age ? Number(updatedRow.husbands_age) : 0)
+        .input("gravida", sql.NVarChar, updatedRow.gravida ?? "")
+        .input("para", sql.NVarChar, updatedRow.para ?? "")
+        .input("first_child_age", sql.Int, updatedRow.first_child_age ? Number(updatedRow.first_child_age) : 0)
+        .input("reason", sql.VarChar, updatedRow.reason ?? "")
+        .input("scanning_result", sql.VarChar, updatedRow.scanning_result ?? "")
+        .input("remarks", sql.VarChar, updatedRow.remarks ?? "")
+        .input("Signature", sql.VarBinary(sql.MAX), signatureBuffer)
         .input("modified_by", sql.NVarChar, req.headers["modified_by"])
         .input("modified_date", updatedRow.modified_date)
         .input("company_code", sql.NVarChar, req.headers["company_code"])
-        .query(`EXEC sp_ANC_Mother_Scan @mode, @SNo , @DateOfProcedure , @FormFSlNo , @Name, @Address, @Age , @MaritalStatus , @MobileNumber , @RCHId , 
+        .query(`EXEC sp_ANC_Mother_Scan_test @mode, @SNo , @DateOfProcedure , @FormFSlNo , @Name, @Address, @Age , @MaritalStatus , @MobileNumber , @RCHId , 
           @No_Of_Children_Male_Female, @ReferredBy,@ScanImpression_Weeks, @ScanImpression_Days, @LMP , @MTPAdvice ,@Reference_ID,@Types_of_Scan,@ReferredTo,
-          @PatientID, @Price, @Gender, '','',@modified_by, '', @company_code,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL`);
+          @PatientID, @Price, @Gender, @monthly_number, @husbands_age, @gravida, @para, @first_child_age, @reason, @scanning_result, @remarks, @Signature,
+          '','',@modified_by, '', @company_code,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL`);
     }
     res.status(200).json("ANC_Baby_Scan data updated successfully");
   } catch (err) {
@@ -5081,7 +5119,7 @@ const ANC_Baby_ScanLoopDelete = async (req, res) => {
         .input("SNo", deletedRow.SNo)
         .input("company_code", sql.NVarChar, req.headers["company_code"])
         .query(
-          `EXEC sp_ANC_Mother_Scan @mode, @SNo,'','','','',0, '' ,'' ,'' ,'','','','','','','','','','',0,'','','','','', @company_code,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL`,
+          `EXEC sp_ANC_Mother_Scan_test @mode, @SNo,'','','','',0, '' ,'' ,'' ,'','','','','','','','','','',0,'',0,0,'','',0,'','','',NULL,'','','','', @company_code,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL`,
         );
     }
     res.status(200).json("ANC_Baby_Scan data deleted successfully");
@@ -5093,7 +5131,8 @@ const ANC_Baby_ScanLoopDelete = async (req, res) => {
 
 const ANC_Mother_ScanUpdate = async (req, res) => {
   const { SNo, DateOfProcedure, FormFSlNo, Name, Address, Age, MaritalStatus, Reference_ID, Types_of_Scan, MobileNumber, RCHId, No_Of_Children_Male_Female, ReferredBy, ScanImpression_Weeks,
-    ScanImpression_Days, LMP, MTPAdvice, modified_by, modified_date, company_code, Gender,} = req.body;
+    ScanImpression_Days, LMP, MTPAdvice, modified_by, modified_date, company_code, Gender,
+    monthly_number, husbands_age, gravida, para, first_child_age, reason, scanning_result, remarks, Signature } = req.body;
   try {
     const pool = await sql.connect(dbConfig);
     await pool
@@ -5108,7 +5147,7 @@ const ANC_Mother_ScanUpdate = async (req, res) => {
       .input("MaritalStatus", sql.NVarChar, MaritalStatus)
       .input("MobileNumber ", sql.NVarChar, MobileNumber)
       .input("RCHId", sql.NVarChar, RCHId)
-      .input("No_Of_Children_Male_Female", sql.NVarChar, No_Of_Children_Male_Female,)
+      .input("No_Of_Children_Male_Female", sql.NVarChar, No_Of_Children_Male_Female)
       .input("ReferredBy ", sql.NVarChar, ReferredBy)
       .input("ScanImpression_Weeks", sql.NVarChar, ScanImpression_Weeks)
       .input("ScanImpression_Days", sql.NVarChar, ScanImpression_Days)
@@ -5117,12 +5156,22 @@ const ANC_Mother_ScanUpdate = async (req, res) => {
       .input("Reference_ID	", sql.NVarChar, Reference_ID)
       .input("Types_of_Scan", sql.NVarChar, Types_of_Scan)
       .input("Gender", sql.NVarChar, Gender)
+      .input("monthly_number", sql.Int, monthly_number)
+      .input("husbands_age", sql.Int, husbands_age)
+      .input("gravida", sql.NVarChar, gravida)
+      .input("para", sql.NVarChar, para)
+      .input("first_child_age", sql.Int, first_child_age)
+      .input("reason", sql.VarChar, reason)
+      .input("scanning_result", sql.VarChar, scanning_result)
+      .input("remarks", sql.VarChar, remarks)
+      .input("Signature", sql.VarBinary(sql.MAX), Signature || null)
       .input("modified_by", sql.NVarChar, modified_by)
       .input("modified_date", sql.Date, modified_date)
       .input("company_code", sql.NVarChar, company_code)
-      .query(`EXEC sp_ANC_Mother_Scan  @mode, @SNo , @DateOfProcedure , @FormFSlNo , @Name, @Address, @Age , @MaritalStatus , @MobileNumber , @RCHId , 
-        @No_Of_Children_Male_Female,@ReferredBy,@ScanImpression_Weeks, @ScanImpression_Days, @LMP , @MTPAdvice @Reference_ID,@Types_of_Scan, '','',0,@Gender,'','', 
-        @modified_by, @modified_date, @company_code`);
+      .query(`EXEC sp_ANC_Mother_Scan_test @mode, @SNo , @DateOfProcedure , @FormFSlNo , @Name, @Address, @Age , @MaritalStatus , @MobileNumber , @RCHId , 
+        @No_Of_Children_Male_Female,@ReferredBy,@ScanImpression_Weeks, @ScanImpression_Days, @LMP , @MTPAdvice, @Reference_ID,@Types_of_Scan, '','',0,@Gender,
+        @monthly_number, @husbands_age, @gravida, @para, @first_child_age, @reason, @scanning_result, @remarks, @Signature,
+        '','', @modified_by, @modified_date, @company_code, NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL`);
     res
       .status(200)
       .json({ success: true, message: "Data updated successfully" });
@@ -5134,7 +5183,8 @@ const ANC_Mother_ScanUpdate = async (req, res) => {
 
 const GetExcelMother_Scan = async (req, res) => {
   const { SNo, FromDate, ToDate, company_code, FormFSlNo, Name, Address, Age, Types_of_Scan, MaritalStatus, MobileNumber, RCHId, No_Of_Children_Male_Female, ReferredBy, ScanImpression_Weeks, ScanImpression_Days,
-    LMP, MTPAdvice, ReferredTo, PatientID, Price, Gender,} = req.body;
+    LMP, MTPAdvice, ReferredTo, PatientID, Price, Gender,
+    monthly_number, husbands_age, gravida, para, first_child_age, reason, scanning_result, remarks } = req.body;
   try {
     const pool = await connection.connectToDatabase();
     const result = await pool
@@ -5148,7 +5198,7 @@ const GetExcelMother_Scan = async (req, res) => {
       .input("MaritalStatus", sql.NVarChar, MaritalStatus)
       .input("MobileNumber", sql.NVarChar, MobileNumber)
       .input("RCHId", sql.NVarChar, RCHId)
-      .input("No_Of_Children_Male_Female", sql.NVarChar, No_Of_Children_Male_Female,)
+      .input("No_Of_Children_Male_Female", sql.NVarChar, No_Of_Children_Male_Female)
       .input("ReferredBy", sql.NVarChar, ReferredBy)
       .input("ScanImpression_Weeks", sql.NVarChar, ScanImpression_Weeks)
       .input("ScanImpression_Days", sql.NVarChar, ScanImpression_Days)
@@ -5162,8 +5212,18 @@ const GetExcelMother_Scan = async (req, res) => {
       .input("FromDate", sql.NVarChar, FromDate)
       .input("ToDate", sql.NVarChar, ToDate)
       .input("Gender", sql.NVarChar, Gender)
-      .query(`EXEC sp_ANC_Mother_Scan @mode,@SNo,'',@FormFSlNo, @Name, @Address, @Age, @MaritalStatus, @MobileNumber, @RCHId, @No_Of_Children_Male_Female, @ReferredBy, 
-        @ScanImpression_Weeks, @ScanImpression_Days, @LMP, @MTPAdvice, '', @Types_of_Scan, @ReferredTo, @PatientID,@Price,@Gender,'','','','', @company_code,
+      .input("monthly_number", sql.Int, monthly_number)
+      .input("husbands_age", sql.Int, husbands_age)
+      .input("gravida", sql.NVarChar, gravida)
+      .input("para", sql.NVarChar, para)
+      .input("first_child_age", sql.Int, first_child_age)
+      .input("reason", sql.VarChar, reason)
+      .input("scanning_result", sql.VarChar, scanning_result)
+      .input("remarks", sql.VarChar, remarks)
+      .query(`EXEC sp_ANC_Mother_Scan_test @mode,@SNo,'',@FormFSlNo, @Name, @Address, @Age, @MaritalStatus, @MobileNumber, @RCHId, @No_Of_Children_Male_Female, @ReferredBy, 
+        @ScanImpression_Weeks, @ScanImpression_Days, @LMP, @MTPAdvice, '', @Types_of_Scan, @ReferredTo, @PatientID,@Price,@Gender,
+        @monthly_number, @husbands_age, @gravida, @para, @first_child_age, @reason, @scanning_result, @remarks, NULL,
+        '','','','', @company_code,
         @FromDate,@ToDate,NULL,NULL,NULL,NULL,NULL,NULL`);
     if (result.recordset.length > 0) {
       res.status(200).json(result.recordset); // 200 OK if data is found
