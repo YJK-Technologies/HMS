@@ -659,6 +659,7 @@ const ANC_Mothers_ScanScreen = () => {
                     ReferredTo,
                     PatientID,
                     Gender: gender,
+                    Price: Price ? Number(Price) : 0,
                     monthly_number: monthly_number ? Number(monthly_number) : 0,
                     husbands_age: husbands_age ? Number(husbands_age) : 0,
                     gravida,
