@@ -378,6 +378,19 @@ const AddMothersScanScreen = () => {
         }
     };
 
+    const handleOnlyNumbersKeyDown = (e) => {
+        const allowedKeys = [
+            "Backspace", "Delete", "Tab", "Escape", "Enter",
+            "ArrowLeft", "ArrowRight", "Home", "End"
+        ];
+        if (allowedKeys.includes(e.key) || e.ctrlKey || e.metaKey) {
+            return;
+        }
+        if (!/^\d$/.test(e.key)) {
+            e.preventDefault();
+        }
+    };
+
     return (
         <div className="container-fluid Topnav-screen">
             {loading && <LoadingScreen />}
@@ -667,8 +680,11 @@ const AddMothersScanScreen = () => {
                             id="monthly_number"
                             className="form-control"
                             type="text"
+                            inputMode="numeric"
+                            maxLength={9}
                             placeholder="Enter Monthly Number"
                             value={monthly_number}
+                            onKeyDown={handleOnlyNumbersKeyDown}
                             onChange={(e) => {
                                 const value = e.target.value;
                                 if (/^\d*$/.test(value)) {
@@ -683,9 +699,11 @@ const AddMothersScanScreen = () => {
                             id="husbands_age"
                             className="form-control"
                             type="text"
+                            inputMode="numeric"
+                            maxLength={3}
                             placeholder="Enter Husband's Age"
                             value={husbands_age}
-                            maxLength={3}
+                            onKeyDown={handleOnlyNumbersKeyDown}
                             onChange={(e) => {
                                 const value = e.target.value;
                                 if (/^\d*$/.test(value)) {
@@ -724,9 +742,11 @@ const AddMothersScanScreen = () => {
                             id="first_child_age"
                             className="form-control"
                             type="text"
+                            inputMode="numeric"
+                            maxLength={3}
                             placeholder="Enter Age at First Child"
                             value={first_child_age}
-                            maxLength={3}
+                            onKeyDown={handleOnlyNumbersKeyDown}
                             onChange={(e) => {
                                 const value = e.target.value;
                                 if (/^\d*$/.test(value)) {
