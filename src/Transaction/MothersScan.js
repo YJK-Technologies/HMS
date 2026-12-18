@@ -62,6 +62,15 @@ const ANC_Mothers_ScanScreen = () => {
     const [selectedGender, setSelectedGender] = useState('');
     const [gender, setGender] = useState("");
 
+    const [monthly_number, setMonthly_number] = useState("");
+    const [husbands_age, setHusbands_age] = useState("");
+    const [gravida, setGravida] = useState("");
+    const [para, setPara] = useState("");
+    const [first_child_age, setFirst_child_age] = useState("");
+    const [reason, setReason] = useState("");
+    const [scanning_result, setScanning_result] = useState("");
+    const [remarks, setRemarks] = useState("");
+
     const permissions = JSON.parse(sessionStorage.getItem('permissions')) || {};
     const MothersScanPermission = permissions
         .filter(permission => permission.screen_type === 'MothersScan')
@@ -256,12 +265,16 @@ const ANC_Mothers_ScanScreen = () => {
             field: "monthly_number",
             editable: true,
             cellEditor: "agTextCellEditor",
+            cellEditorParams: {
+                maxLength: 9,
+            },
             valueSetter: (params) => {
                 const val = params.newValue?.toString().trim() ?? "";
                 if (/^\d*$/.test(val)) {
                     params.data.monthly_number = val === "" ? 0 : Number(val);
                     return true;
                 }
+                toast.warning("Monthly Number accepts numbers only");
                 return false;
             },
         },
@@ -279,6 +292,7 @@ const ANC_Mothers_ScanScreen = () => {
                     params.data.husbands_age = val === "" ? 0 : Number(val);
                     return true;
                 }
+                toast.warning("Husband's Age accepts numbers only");
                 return false;
             },
         },
@@ -314,6 +328,7 @@ const ANC_Mothers_ScanScreen = () => {
                     params.data.first_child_age = val === "" ? 0 : Number(val);
                     return true;
                 }
+                toast.warning("Age at First Child accepts numbers only");
                 return false;
             },
         },
@@ -644,6 +659,14 @@ const ANC_Mothers_ScanScreen = () => {
                     ReferredTo,
                     PatientID,
                     Gender: gender,
+                    monthly_number: monthly_number ? Number(monthly_number) : 0,
+                    husbands_age: husbands_age ? Number(husbands_age) : 0,
+                    gravida,
+                    para,
+                    first_child_age: first_child_age ? Number(first_child_age) : 0,
+                    reason,
+                    scanning_result,
+                    remarks,
                     company_code: sessionStorage.getItem("selectedCompanyCode"),
                 })
             });
@@ -1142,6 +1165,19 @@ const ANC_Mothers_ScanScreen = () => {
         }
     };
 
+    const handleOnlyNumbersKeyDown = (e) => {
+        const allowedKeys = [
+            "Backspace", "Delete", "Tab", "Escape", "Enter",
+            "ArrowLeft", "ArrowRight", "Home", "End"
+        ];
+        if (allowedKeys.includes(e.key) || e.ctrlKey || e.metaKey) {
+            return;
+        }
+        if (!/^\d$/.test(e.key)) {
+            e.preventDefault();
+        }
+    };
+
     return (
         <div className="container-fluid Topnav-screen">
             {loading && <LoadingScreen />}
@@ -1276,7 +1312,7 @@ const ANC_Mothers_ScanScreen = () => {
                         </div>
                     </div>
                     <div className="col-md-3">
-                        <label className={`form-label fw-semibold d-flex justify-content-start`}>Name<span className="text-danger">*</span></label>
+                        <label className={`form-label fw-semibold d-flex justify-content-start`}>Name</label>
                         <div className="position-relative">
                             <input
                                 id="name"
@@ -1504,6 +1540,123 @@ const ANC_Mothers_ScanScreen = () => {
                                 styles={{menu: (provided) => ({ ...provided, zIndex: 9999 })}}
                             />
                         </div>
+                    </div>
+                    <div className="col-md-3">
+                        <label className="form-label fw-semibold d-flex justify-content-start">Monthly Number</label>
+                        <input
+                            id="monthly_number"
+                            className="form-control"
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={9}
+                            placeholder="Enter Monthly Number"
+                            value={monthly_number}
+                            onKeyDown={handleOnlyNumbersKeyDown}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                if (/^\d*$/.test(value)) {
+                                    setMonthly_number(value);
+                                }
+                            }}
+                        />
+                    </div>
+                    <div className="col-md-3">
+                        <label className="form-label fw-semibold d-flex justify-content-start">Husband's Age</label>
+                        <input
+                            id="husbands_age"
+                            className="form-control"
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={3}
+                            placeholder="Enter Husband's Age"
+                            value={husbands_age}
+                            onKeyDown={handleOnlyNumbersKeyDown}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                if (/^\d*$/.test(value)) {
+                                    setHusbands_age(value);
+                                }
+                            }}
+                        />
+                    </div>
+                    <div className="col-md-3">
+                        <label className="form-label fw-semibold d-flex justify-content-start">Gravida</label>
+                        <input
+                            id="gravida"
+                            className="form-control"
+                            type="text"
+                            placeholder="Enter Gravida"
+                            value={gravida}
+                            maxLength={20}
+                            onChange={(e) => setGravida(e.target.value)}
+                        />
+                    </div>
+                    <div className="col-md-3">
+                        <label className="form-label fw-semibold d-flex justify-content-start">Para</label>
+                        <input
+                            id="para"
+                            className="form-control"
+                            type="text"
+                            placeholder="Enter Para"
+                            value={para}
+                            maxLength={20}
+                            onChange={(e) => setPara(e.target.value)}
+                        />
+                    </div>
+                    <div className="col-md-3">
+                        <label className="form-label fw-semibold d-flex justify-content-start">Age at First Child</label>
+                        <input
+                            id="first_child_age"
+                            className="form-control"
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={3}
+                            placeholder="Enter Age at First Child"
+                            value={first_child_age}
+                            onKeyDown={handleOnlyNumbersKeyDown}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                if (/^\d*$/.test(value)) {
+                                    setFirst_child_age(value);
+                                }
+                            }}
+                        />
+                    </div>
+                    <div className="col-md-3">
+                        <label className="form-label fw-semibold d-flex justify-content-start">Reason</label>
+                        <input
+                            id="reason"
+                            className="form-control"
+                            type="text"
+                            placeholder="Enter Reason"
+                            value={reason}
+                            maxLength={255}
+                            onChange={(e) => setReason(e.target.value)}
+                        />
+                    </div>
+                    <div className="col-md-3">
+                        <label className="form-label fw-semibold d-flex justify-content-start">Scanning Result</label>
+                        <input
+                            id="scanning_result"
+                            className="form-control"
+                            type="text"
+                            placeholder="Enter Scanning Result"
+                            value={scanning_result}
+                            maxLength={255}
+                            onChange={(e) => setScanning_result(e.target.value)}
+                        />
+                    </div>
+                    <div className="col-md-3">
+                        <label className="form-label fw-semibold d-flex justify-content-start">Remarks</label>
+                        <input
+                            id="remarks"
+                            className="form-control"
+                            type="text"
+                            placeholder="Enter Remarks"
+                            value={remarks}
+                            maxLength={255}
+                            onChange={(e) => setRemarks(e.target.value)}
+                        />
                     </div>
                     <div className="d-flex justify-content-end align-items-end gap-2 ">
                         <button className="btn btn-primary" title="Search" onClick={handleSearch}><i className="bi bi-search" /></button>
