@@ -4970,7 +4970,7 @@ const ANC_Mothers_ScanInsert = async (req, res) => {
       .input("Signature", sql.VarBinary(sql.MAX), Signature || null)
       .input("company_code", sql.NVarChar, company_code)
       .input("created_by", sql.NVarChar, created_by)
-      .query(`EXEC sp_ANC_Mother_Scan_test @mode, 0 , @DateOfProcedure , @FormFSlNo , @Name, @Address, @Age , @MaritalStatus , @MobileNumber , @RCHId , @No_Of_Children_Male_Female, @ReferredBy , @ScanImpression_Weeks, @ScanImpression_Days, @LMP , @MTPAdvice ,@Reference_ID,@Types_of_Scan, @ReferredTo, @PatientID, @Price, @Gender, @monthly_number, @husbands_age, @gravida, @para, @first_child_age, @reason, @scanning_result, @remarks, @Signature, @created_by, 
+      .query(`EXEC sp_ANC_Mother_Scan @mode, 0 , @DateOfProcedure , @FormFSlNo , @Name, @Address, @Age , @MaritalStatus , @MobileNumber , @RCHId , @No_Of_Children_Male_Female, @ReferredBy , @ScanImpression_Weeks, @ScanImpression_Days, @LMP , @MTPAdvice ,@Reference_ID,@Types_of_Scan, @ReferredTo, @PatientID, @Price, @Gender, @monthly_number, @husbands_age, @gravida, @para, @first_child_age, @reason, @scanning_result, @remarks, @Signature, @created_by, 
       '', '', '', @company_code,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL`);
 
     if (result.recordset.length > 0) {
@@ -5021,7 +5021,7 @@ const GetSearchANC = async (req, res) => {
       .input("reason", sql.VarChar, reason)
       .input("scanning_result", sql.VarChar, scanning_result)
       .input("remarks", sql.VarChar, remarks)
-      .query(`EXEC sp_ANC_Mother_Scan_test @mode,@SNo,'',@FormFSlNo, @Name, @Address, @Age, @MaritalStatus, @MobileNumber, @RCHId, @No_Of_Children_Male_Female, @ReferredBy, 
+      .query(`EXEC sp_ANC_Mother_Scan @mode,@SNo,'',@FormFSlNo, @Name, @Address, @Age, @MaritalStatus, @MobileNumber, @RCHId, @No_Of_Children_Male_Female, @ReferredBy, 
         @ScanImpression_Weeks, @ScanImpression_Days, @LMP, @MTPAdvice, '', @Types_of_Scan, @ReferredTo, @PatientID,@Price,@Gender,
         @monthly_number, @husbands_age, @gravida, @para, @first_child_age, @reason, @scanning_result, @remarks, NULL,
         '','','','', @company_code,
@@ -5091,7 +5091,7 @@ const ANC_Baby_ScanLoopUpdate = async (req, res) => {
         .input("modified_by", sql.NVarChar, req.headers["modified_by"])
         .input("modified_date", updatedRow.modified_date)
         .input("company_code", sql.NVarChar, req.headers["company_code"])
-        .query(`EXEC sp_ANC_Mother_Scan_test @mode, @SNo , @DateOfProcedure , @FormFSlNo , @Name, @Address, @Age , @MaritalStatus , @MobileNumber , @RCHId , 
+        .query(`EXEC sp_ANC_Mother_Scan @mode, @SNo , @DateOfProcedure , @FormFSlNo , @Name, @Address, @Age , @MaritalStatus , @MobileNumber , @RCHId , 
           @No_Of_Children_Male_Female, @ReferredBy,@ScanImpression_Weeks, @ScanImpression_Days, @LMP , @MTPAdvice ,@Reference_ID,@Types_of_Scan,@ReferredTo,
           @PatientID, @Price, @Gender, @monthly_number, @husbands_age, @gravida, @para, @first_child_age, @reason, @scanning_result, @remarks, @Signature,
           '','',@modified_by, '', @company_code,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL`);
@@ -5119,7 +5119,7 @@ const ANC_Baby_ScanLoopDelete = async (req, res) => {
         .input("SNo", deletedRow.SNo)
         .input("company_code", sql.NVarChar, req.headers["company_code"])
         .query(
-          `EXEC sp_ANC_Mother_Scan_test @mode, @SNo,'','','','',0, '' ,'' ,'' ,'','','','','','','','','','',0,'',0,0,'','',0,'','','',NULL,'','','','', @company_code,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL`,
+          `EXEC sp_ANC_Mother_Scan @mode, @SNo,'','','','',0, '' ,'' ,'' ,'','','','','','','','','','',0,'',0,0,'','',0,'','','',NULL,'','','','', @company_code,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL`,
         );
     }
     res.status(200).json("ANC_Baby_Scan data deleted successfully");
@@ -5168,7 +5168,7 @@ const ANC_Mother_ScanUpdate = async (req, res) => {
       .input("modified_by", sql.NVarChar, modified_by)
       .input("modified_date", sql.Date, modified_date)
       .input("company_code", sql.NVarChar, company_code)
-      .query(`EXEC sp_ANC_Mother_Scan_test @mode, @SNo , @DateOfProcedure , @FormFSlNo , @Name, @Address, @Age , @MaritalStatus , @MobileNumber , @RCHId , 
+      .query(`EXEC sp_ANC_Mother_Scan @mode, @SNo , @DateOfProcedure , @FormFSlNo , @Name, @Address, @Age , @MaritalStatus , @MobileNumber , @RCHId , 
         @No_Of_Children_Male_Female,@ReferredBy,@ScanImpression_Weeks, @ScanImpression_Days, @LMP , @MTPAdvice, @Reference_ID,@Types_of_Scan, '','',0,@Gender,
         @monthly_number, @husbands_age, @gravida, @para, @first_child_age, @reason, @scanning_result, @remarks, @Signature,
         '','', @modified_by, @modified_date, @company_code, NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL`);
@@ -5220,7 +5220,7 @@ const GetExcelMother_Scan = async (req, res) => {
       .input("reason", sql.VarChar, reason)
       .input("scanning_result", sql.VarChar, scanning_result)
       .input("remarks", sql.VarChar, remarks)
-      .query(`EXEC sp_ANC_Mother_Scan_test @mode,@SNo,'',@FormFSlNo, @Name, @Address, @Age, @MaritalStatus, @MobileNumber, @RCHId, @No_Of_Children_Male_Female, @ReferredBy, 
+      .query(`EXEC sp_ANC_Mother_Scan @mode,@SNo,'',@FormFSlNo, @Name, @Address, @Age, @MaritalStatus, @MobileNumber, @RCHId, @No_Of_Children_Male_Female, @ReferredBy, 
         @ScanImpression_Weeks, @ScanImpression_Days, @LMP, @MTPAdvice, '', @Types_of_Scan, @ReferredTo, @PatientID,@Price,@Gender,
         @monthly_number, @husbands_age, @gravida, @para, @first_child_age, @reason, @scanning_result, @remarks, NULL,
         '','','','', @company_code,
