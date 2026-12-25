@@ -269,17 +269,17 @@ const AddMothersScanScreen = () => {
     }));
 
     const handleSave = async () => {
-        if (!Name) {
-            setError(" ");
-            toast.warning('Error: Missing required fields');
-            return;
-        }
-        const trimmedChildren = No_Of_Children_Male_Female.trim();
-        if (trimmedChildren && !childrenPattern.test(trimmedChildren)) {
-            setChildrenError("Format must be like m-1/f-2 or m-0/f-2");
-            toast.warning("No Of Children Male / Female must be in format m-1/f-2 (use 0 if none, e.g. m-0/f-2)");
-            return;
-        }
+        // if (!Name) {
+        //     setError(" ");
+        //     toast.warning('Error: Missing required fields');
+        //     return;
+        // }
+        // const trimmedChildren = No_Of_Children_Male_Female.trim();
+        // if (trimmedChildren && !childrenPattern.test(trimmedChildren)) {
+        //     setChildrenError("Format must be like m-1/f-2 or m-0/f-2");
+        //     toast.warning("No Of Children Male / Female must be in format m-1/f-2 (use 0 if none, e.g. m-0/f-2)");
+        //     return;
+        // }
         setLoading(true);
         try {
             const response = await fetch(`${config.apiBaseUrl}/ANC_Mothers_ScanInsert`, {
@@ -288,7 +288,7 @@ const AddMothersScanScreen = () => {
                     "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
-                    DateOfProcedure,
+                    DateOfProcedure: DateOfProcedure ? DateOfProcedure : null,
                     FormFSlNo,
                     Name,
                     Address,
@@ -297,7 +297,8 @@ const AddMothersScanScreen = () => {
                     Types_of_Scan: Service ? Service : "None",
                     MobileNumber,
                     RCHId,
-                    No_Of_Children_Male_Female: trimmedChildren.toLowerCase(),
+                    No_Of_Children_Male_Female: No_Of_Children_Male_Female,
+                    // No_Of_Children_Male_Female: trimmedChildren.toLowerCase(),
                     ReferredBy,
                     ScanImpression_Weeks,
                     ScanImpression_Days,
@@ -430,7 +431,7 @@ const AddMothersScanScreen = () => {
                         </div>
                     </div>
                     <div className="col-md-3">
-                        <label className={`form-label fw-semibold d-flex justify-content-start ${error && !Name ? 'text-danger' : ''}`}>Name<span className="text-danger">*</span></label>
+                        <label className="form-label fw-semibold d-flex justify-content-start">Name</label>
                         <div className="position-relative">
                             <input
                                 id="name"
@@ -519,15 +520,16 @@ const AddMothersScanScreen = () => {
                             type="text"
                             placeholder="e.g., m-1/f-2 or m-0/f-2"
                             value={No_Of_Children_Male_Female}
-                            onChange={(e) => {
-                                const value = e.target.value.toLowerCase();
-                                setNo_Of_Children_Male_Female(value);
-                                if (value.trim() === "" || childrenPattern.test(value.trim())) {
-                                    setChildrenError("");
-                                } else {
-                                    setChildrenError("Format must be like m-1/f-2 or m-0/f-2");
-                                }
-                            }}
+                            onChange={(e) => setNo_Of_Children_Male_Female(e.target.value)}
+                            // onChange={(e) => {
+                            //     const value = e.target.value.toLowerCase();
+                            //     setNo_Of_Children_Male_Female(value);
+                            //     if (value.trim() === "" || childrenPattern.test(value.trim())) {
+                            //         setChildrenError("");
+                            //     } else {
+                            //         setChildrenError("Format must be like m-1/f-2 or m-0/f-2");
+                            //     }
+                            // }}
                         />
                         {childrenError && (
                             <small className="text-danger d-flex justify-content-start mt-1">
@@ -595,7 +597,7 @@ const AddMothersScanScreen = () => {
                         />
                     </div>
                     <div className="col-md-3">
-                        <label className={`form-label fw-semibold d-flex justify-content-start ${error && !DateOfProcedure ? 'text-danger' : ''}`}>Date Of Procedure<span className="text-danger">*</span></label>
+                        <label className="form-label fw-semibold d-flex justify-content-start">Date Of Procedure</label>
                         <input
                             className="form-control"
                             type="date"
